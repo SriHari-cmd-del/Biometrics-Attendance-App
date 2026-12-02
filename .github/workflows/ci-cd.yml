@@ -52,7 +52,10 @@ jobs:
       - name: Restore Keystore
         env:
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-        run: echo "$KEYSTORE_B64" | base64 -d > android/app/my-release-key.keystore
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+        run: |
+          node -e "require('fs').writeFileSync('android/app/my-release-key.keystore', Buffer.from((process.env.KEYSTORE_B64 || '').replace(/\s+/g, ''), 'base64'))"
+          keytool -list -keystore android/app/my-release-key.keystore -storepass "$ANDROID_STORE_PASSWORD"
 
       - name: Build Release APK
         working-directory: android
