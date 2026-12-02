@@ -29,7 +29,6 @@ export const LateComingReportScreen = () => {
     const [filterType, setFilterType] = useState<'daily' | 'monthly'>('daily');
     const [selectedDept, setSelectedDept] = useState('All');
     const [selectedDesg, setSelectedDesg] = useState('All');
-    const [notifyingMap, setNotifyingMap] = useState<Record<string, boolean>>({});
     const [lateRecords, setLateRecords] = useState<DailyAttendanceRecord[]>([]);
     const [storedApplications, setStoredApplications] = useState<ApplicationRecord[]>([]);
     const [loading, setLoading] = useState(false);
@@ -162,70 +161,6 @@ export const LateComingReportScreen = () => {
         return matchesDept && matchesDesg && matchesSearch;
     });
 
-    const triggerNotifyEmployee = async (rec: DailyAttendanceRecord) => {
-        setNotifyingMap((prev) => ({ ...prev, [rec.employeeId]: true }));
-        try {
-            const response = await apiClient.post('/notify-late-coming', {
-                employeeCode: rec.employeeId,
-                employeeName: rec.employeeName,
-                lateMinutes: rec.lateMinutes || 0,
-                date: selectedDate
-            });
-            const resData = response.data;
-            if (resData.success) {
-                Alert.alert('Alert Sent', resData.message);
-            } else {
-                Alert.alert('Error', resData.message || 'Failed to send alert');
-            }
-        } catch (error: any) {
-            console.error('Send alert error:', error);
-            const errorMsg = error.response?.data?.detail?.message || error.message || 'Failed to dispatch alert';
-            Alert.alert('Error', errorMsg);
-        } finally {
-            setNotifyingMap((prev) => ({ ...prev, [rec.employeeId]: false }));
-        }
-    };
-
-    const notifyAllLate = () => {
-        if (filteredLateRecords.length === 0) return;
-
-        Alert.alert(
-            'Bulk Dispatch',
-            `Dispatch late-coming notifications to all ${filteredLateRecords.length} employees listed?`,
-            [
-                { text: 'Cancel', style: 'cancel' },
-                {
-                    text: 'Send Notices',
-                    onPress: async () => {
-                        setLoading(true);
-                        try {
-                            const response = await apiClient.post('/notify-bulk-late-coming', {
-                                employees: filteredLateRecords.map(r => ({
-                                    employeeCode: r.employeeId,
-                                    employeeName: r.employeeName,
-                                    lateMinutes: r.lateMinutes || 0
-                                })),
-                                date: selectedDate
-                            });
-                            const resData = response.data;
-                            if (resData.success) {
-                                Alert.alert('Success', resData.message);
-                            } else {
-                                Alert.alert('Error', resData.message || 'Failed to send bulk notifications');
-                            }
-                        } catch (error: any) {
-                            console.error('Bulk notice error:', error);
-                            const errorMsg = error.response?.data?.detail?.message || error.message || 'Failed to send bulk notices';
-                            Alert.alert('Error', errorMsg);
-                        } finally {
-                            setLoading(false);
-                        }
-                    },
-                },
-            ]
-        );
-    };
-
     const formatTimeString = (isoString: string | null) => {
         if (!isoString) return '--:--';
         try {
@@ -235,7 +170,7 @@ export const LateComingReportScreen = () => {
                 minute: '2-digit',
                 hour12: true,
             });
-        } catch (e) {
+        } catch {
             return '--:--';
         }
     };
@@ -629,7 +564,6 @@ export const LateComingReportScreen = () => {
                     data={filteredLateRecords}
                     keyExtractor={(item) => item.employeeId}
                     renderItem={({ item }) => {
-                        const isNotifying = notifyingMap[item.employeeId] || false;
                         const initials = item.employeeName.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
 
                         return (

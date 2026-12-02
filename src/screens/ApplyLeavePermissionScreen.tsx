@@ -20,7 +20,6 @@ import { ENDPOINTS } from '../api/endpoint';
 import {
     ApplicationRecord,
     DEFAULT_LEAVE_BALANCES,
-    DEFAULT_PERMISSION_MAX_HOURS,
     LeaveBalance,
     PermissionPolicy,
     calculateMonthlyPermissionPolicy,
@@ -39,11 +38,11 @@ export const ApplyLeavePermissionScreen: React.FC = () => {
 
     const initialTabParam = (route.params?.initialTab as TabType) || 'LEAVE';
     const [activeTab, setActiveTab] = useState<TabType>(initialTabParam);
-    const [loading, setLoading] = useState(false);
+    const [_loading, setLoading] = useState(false);
     const [refreshing, setRefreshing] = useState(false);
 
     // Leave Balances: 1 Casual Leave (CL) per month (12 days/yr)
-    const [leaveBalances, setLeaveBalances] = useState<LeaveBalance[]>(DEFAULT_LEAVE_BALANCES);
+    const [_leaveBalances, setLeaveBalances] = useState<LeaveBalance[]>(DEFAULT_LEAVE_BALANCES);
 
     // Permission Policy: Strictly 2.0 hours only per month
     const [permissionPolicy, setPermissionPolicy] = useState<PermissionPolicy>({
@@ -126,7 +125,7 @@ export const ApplyLeavePermissionScreen: React.FC = () => {
                     setLeaveBalances(updatedBalances);
                 }
             }
-        } catch (e) {
+        } catch {
             console.log('Using local leave balances');
         }
 
@@ -141,7 +140,7 @@ export const ApplyLeavePermissionScreen: React.FC = () => {
                     return combined;
                 });
             }
-        } catch (e) {
+        } catch {
             console.log('Using local history');
         }
 
@@ -156,7 +155,7 @@ export const ApplyLeavePermissionScreen: React.FC = () => {
                     return combined;
                 });
             }
-        } catch (e) {
+        } catch {
             console.log('Using local team requests');
         }
 
@@ -165,6 +164,7 @@ export const ApplyLeavePermissionScreen: React.FC = () => {
 
     useEffect(() => {
         loadAllData();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [user]);
 
     const onRefresh = async () => {
@@ -327,17 +327,6 @@ export const ApplyLeavePermissionScreen: React.FC = () => {
         }
     };
 
-    // Quick Late Waiver setup preset
-    const handleSetupLateWaiver = () => {
-        setSelectedPermType('Late Coming Permission');
-        setPermDate(todayISO);
-        setPermFromTime('09:40 AM');
-        setPermToTime('10:40 AM');
-        setPermDurationHours(1.0);
-        setPermReason('Late arrival due to transit delay; request waiver for shift check-in punch');
-        setActiveTab('PERMISSION');
-    };
-
     // Approve Request
     const handleApprove = async (appId: string) => {
         Alert.alert('Confirm Approval', 'Are you sure you want to approve this request?', [
@@ -356,7 +345,7 @@ export const ApplyLeavePermissionScreen: React.FC = () => {
                                 remarks: 'Approved by supervisor',
                                 approverCode: user?.EmployeeCode || user?.id,
                             });
-                        } catch (e) {
+                        } catch {
                             console.log('Synced locally');
                         }
                         Alert.alert('Approved', `Application ${appId} has been approved.`);
@@ -392,7 +381,7 @@ export const ApplyLeavePermissionScreen: React.FC = () => {
                     remarks: remarks,
                     approverCode: user?.EmployeeCode || user?.id,
                 });
-            } catch (e) {
+            } catch {
                 console.log('Synced locally');
             }
             Alert.alert('Rejected', `Application ${selectedReqForReject.id} has been declined.`);

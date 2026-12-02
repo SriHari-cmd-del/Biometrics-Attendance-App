@@ -19,8 +19,6 @@ export const EarlyExitReportScreen = () => {
     const [filterType, setFilterType] = useState<'daily' | 'monthly'>('daily');
     const [selectedDept, setSelectedDept] = useState('All');
     const [selectedDesg, setSelectedDesg] = useState('All');
-    const [approvedMap, setApprovedMap] = useState<Record<string, boolean>>({});
-    const [justifyingMap, setJustifyingMap] = useState<Record<string, boolean>>({});
     const [earlyRecords, setEarlyRecords] = useState<DailyAttendanceRecord[]>([]);
     const [loading, setLoading] = useState(false);
     const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
@@ -148,52 +146,6 @@ export const EarlyExitReportScreen = () => {
         return matchesDept && matchesDesg && matchesSearch;
     });
 
-    const handleApprove = async (rec: DailyAttendanceRecord) => {
-        try {
-            const response = await apiClient.post('/approve-early-exit', {
-                employeeCode: rec.employeeId,
-                employeeName: rec.employeeName,
-                earlyExitMinutes: rec.earlyExitMinutes || 0,
-                date: selectedDate
-            });
-            const resData = response.data;
-            if (resData.success) {
-                setApprovedMap((prev) => ({ ...prev, [rec.employeeId]: true }));
-                Alert.alert('Deviation Approved', resData.message);
-            } else {
-                Alert.alert('Error', resData.message || 'Failed to approve early exit');
-            }
-        } catch (error: any) {
-            console.error('Approve early exit error:', error);
-            const errorMsg = error.response?.data?.detail?.message || error.message || 'Failed to waive/approve deviation';
-            Alert.alert('Error', errorMsg);
-        }
-    };
-
-    const handleJustify = async (rec: DailyAttendanceRecord) => {
-        setJustifyingMap((prev) => ({ ...prev, [rec.employeeId]: true }));
-        try {
-            const response = await apiClient.post('/request-early-exit-justification', {
-                employeeCode: rec.employeeId,
-                employeeName: rec.employeeName,
-                earlyExitMinutes: rec.earlyExitMinutes || 0,
-                date: selectedDate
-            });
-            const resData = response.data;
-            if (resData.success) {
-                Alert.alert('Request Dispatched', resData.message);
-            } else {
-                Alert.alert('Error', resData.message || 'Failed to dispatch request');
-            }
-        } catch (error: any) {
-            console.error('Justify request error:', error);
-            const errorMsg = error.response?.data?.detail?.message || error.message || 'Failed to send justification request';
-            Alert.alert('Error', errorMsg);
-        } finally {
-            setJustifyingMap((prev) => ({ ...prev, [rec.employeeId]: false }));
-        }
-    };
-
     const formatTimeString = (isoString: string | null) => {
         if (!isoString) return '--:--';
         try {
@@ -203,7 +155,7 @@ export const EarlyExitReportScreen = () => {
                 minute: '2-digit',
                 hour12: true,
             });
-        } catch (e) {
+        } catch {
             return '--:--';
         }
     };
@@ -590,10 +542,6 @@ export const EarlyExitReportScreen = () => {
                     data={filteredEarlyRecords}
                     keyExtractor={(item) => item.employeeId}
                     renderItem={({ item }) => {
-                        const isApproved = approvedMap[item.employeeId] || false;
-                        const isJustified = justifyingMap[item.employeeId] || false;
-                        const initials = item.employeeName.split(' ').map(n => n[0]).join('');
-
                         return (
                             <View style={[styles.reportCard, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}>
                                 <View style={styles.cardHeader}>

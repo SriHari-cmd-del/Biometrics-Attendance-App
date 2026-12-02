@@ -39,7 +39,7 @@ export const MonthlyAttendanceScreen = () => {
     const [empModalVisible, setEmpModalVisible] = useState(false);
     const [selectedMonth, setSelectedMonth] = useState(getCurrentMonthString());
     const [storedApplications, setStoredApplications] = useState<ApplicationRecord[]>([]);
-    const [loadingEmployees, setLoadingEmployees] = useState(false);
+    const [_loadingEmployees, setLoadingEmployees] = useState(false);
     const [loadingSummary, setLoadingSummary] = useState(false);
     const [searchText, setSearchText] = useState('');
 
@@ -189,19 +189,6 @@ export const MonthlyAttendanceScreen = () => {
         return theme.colors.success;
     };
 
-    const getStatusLetter = (rec: DailyAttendanceRecord) => {
-        if (rec.status === 'Absent') return 'A';
-        if (rec.status === 'Weekly-Off') return 'WO';
-        if (rec.status === 'On-Leave') return 'L';
-        if (rec.isLate) {
-            const permStatus = getPermissionStatusForDate(storedApplications, selectedEmp?.id || '', rec.date);
-            if (permStatus.hasPermission && permStatus.status === 'Approved') return 'PW'; // Permission Waived
-            return 'LT';
-        }
-        if (rec.isEarlyExit) return 'EE';
-        return 'P';
-    };
-
     const getStatusLabel = (rec: DailyAttendanceRecord) => {
         if (rec.status === 'Absent') return 'Absent';
         if (rec.status === 'Weekly-Off') return 'Weekly Off';
@@ -227,7 +214,7 @@ export const MonthlyAttendanceScreen = () => {
                 minute: '2-digit',
                 hour12: true,
             });
-        } catch (e) {
+        } catch {
             return '--:--';
         }
     };
@@ -255,12 +242,12 @@ export const MonthlyAttendanceScreen = () => {
             const [year, monthNum] = monthStr.split('-').map(Number);
             const date = new Date(year, monthNum - 1, 1);
             return date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
-        } catch (e) {
+        } catch {
             return monthStr;
         }
     };
 
-    const handleCellPress = (rec: DailyAttendanceRecord, dayNum: number) => {
+    const handleCellPress = (rec: DailyAttendanceRecord, _dayNum: number) => {
         if (!selectedEmp) return;
         const formattedDate = new Date(rec.date).toLocaleDateString('en-US', {
             day: 'numeric',
@@ -294,7 +281,7 @@ export const MonthlyAttendanceScreen = () => {
         try {
             const date = new Date(`${monthStr}-01`);
             return date.getDay();
-        } catch (e) {
+        } catch {
             return 0;
         }
     };

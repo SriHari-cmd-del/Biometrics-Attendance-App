@@ -103,12 +103,6 @@ const REPORT_TYPE_COLORS: Record<string, string> = {
     'Monthly Subordinates Report': '#10B981',
 };
 
-const FORMAT_COLORS: Record<string, string> = {
-    PDF: '#EF4444',
-    EXCEL: '#10B981',
-    CSV: '#F59E0B',
-};
-
 const STATUS_COLOR_KEYS: Record<string, 'error' | 'subText' | 'warning' | 'success'> = {
     ABSENT: 'error',
     'W-OFF': 'subText',
@@ -479,7 +473,7 @@ export const DownloadReportsScreen = () => {
     const [reportType, setReportType] = useState('Daily Subordinates Report');
     const [dateRange, setDateRange] = useState('Today');
     const [department, setDepartment] = useState('All');
-    const [format, setFormat] = useState<'PDF' | 'EXCEL' | 'CSV'>('EXCEL');
+    const [format, _setFormat] = useState<'PDF' | 'EXCEL' | 'CSV'>('EXCEL');
 
     // Dropdown toggles
     const [typeDropdown, setTypeDropdown] = useState(false);

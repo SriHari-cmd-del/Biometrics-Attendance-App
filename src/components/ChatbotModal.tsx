@@ -85,6 +85,7 @@ export const ChatbotModal: React.FC<ChatbotModalProps> = ({
             };
             setMessages([welcomeMsg]);
         }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [visible]);
 
     // Waveform & pulse animation when recording
@@ -142,6 +143,7 @@ export const ChatbotModal: React.FC<ChatbotModalProps> = ({
         return () => {
             if (timerRef.current) clearInterval(timerRef.current);
         };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [isRecording]);
 
     const handleSendMessage = async (customText?: string, isVoice = false) => {
@@ -203,7 +205,7 @@ export const ChatbotModal: React.FC<ChatbotModalProps> = ({
             };
 
             setMessages((prev) => [...prev, botMsg]);
-        } catch (error) {
+        } catch {
             const errorMsg: Message = {
                 id: (Date.now() + 1).toString(),
                 text: "I'm having trouble fetching that attendance information. Please verify your connection and try again.",
@@ -275,7 +277,7 @@ export const ChatbotModal: React.FC<ChatbotModalProps> = ({
                     }
                 }
             }
-        } catch (e) {
+        } catch {
             // ignore
         }
 

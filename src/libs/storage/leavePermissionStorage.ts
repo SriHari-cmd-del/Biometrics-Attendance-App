@@ -41,7 +41,6 @@ export interface ApplicationRecord {
 }
 
 const STORAGE_KEY_APPLICATIONS = 'APP_LEAVE_PERMISSION_APPLICATIONS_V2';
-const STORAGE_KEY_BALANCES = 'APP_LEAVE_BALANCES_V2';
 
 // 1 Casual Leave (CL) per month (12 days/yr)
 export const DEFAULT_LEAVE_BALANCES: LeaveBalance[] = [

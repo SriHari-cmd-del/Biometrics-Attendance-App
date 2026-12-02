@@ -10,7 +10,6 @@ import {
     Modal,
     ActivityIndicator,
     TextInput,
-    Linking,
 } from 'react-native';
 import { useAppTheme } from '../core/theme';
 import { useNavigation } from '@react-navigation/native';
@@ -43,7 +42,7 @@ export const AbsentReportScreen = () => {
     const [desgDropdownVisible, setDesgDropdownVisible] = useState(false);
 
     const [leaveModalVisible, setLeaveModalVisible] = useState(false);
-    const [targetRec, setTargetRec] = useState<DailyAttendanceRecord | null>(null);
+    const [targetRec, _setTargetRec] = useState<DailyAttendanceRecord | null>(null);
     const [leaveType, setLeaveType] = useState<'Casual' | 'Sick' | 'Earned' | 'Unpaid'>('Casual');
     const [applying, setApplying] = useState(false);
 
@@ -146,12 +145,6 @@ export const AbsentReportScreen = () => {
         return matchesDept && matchesDesg && matchesSearch;
     });
 
-    const handleApplyLeave = (rec: DailyAttendanceRecord) => {
-        setTargetRec(rec);
-        setLeaveType('Casual');
-        setLeaveModalVisible(true);
-    };
-
     const submitLeaveApplication = async () => {
         if (!targetRec) return;
         setApplying(true);
@@ -184,28 +177,6 @@ export const AbsentReportScreen = () => {
             Alert.alert('Error', errorMsg);
         } finally {
             setApplying(false);
-        }
-    };
-
-    const handleContact = (rec: DailyAttendanceRecord, method: 'Call' | 'Email') => {
-        const email = rec.email;
-        const phone = rec.phone;
-        if (method === 'Call') {
-            if (phone) {
-                Linking.openURL(`tel:${phone}`).catch(() => {
-                    Alert.alert('Error', 'Unable to initiate call.');
-                });
-            } else {
-                Alert.alert('No Number', 'This employee has no registered phone number.');
-            }
-        } else {
-            if (email) {
-                Linking.openURL(`mailto:${email}`).catch(() => {
-                    Alert.alert('Error', 'Unable to open mail client.');
-                });
-            } else {
-                Alert.alert('No Email', 'This employee has no registered email address.');
-            }
         }
     };
 

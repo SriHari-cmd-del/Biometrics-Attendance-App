@@ -10,27 +10,22 @@ import {
   Alert,
 } from 'react-native';
 import { useAppTheme } from '../core/theme';
-import { useNavigation } from '@react-navigation/native';
 import { useAppDispatch } from '../state/hooks';
 import { setCredentials } from '../state/slices/authSlice';
 import AppInput from '../components/ui/Input/AppInput';
 import AppButton from '../components/ui/Button/AppButton';
-import Icon from '../components/ui/AppIcon';
 import AppLoader from '../components/ui/Loader/AppLoader';
 import { apiClient } from '../api/client';
 import { ENDPOINTS } from '../api/endpoint';
 import { saveAuthData } from '../libs/storage/authStorage';
 
 export const LoginScreen = () => {
-  const { theme, toggleTheme, isDark } = useAppTheme();
-  const navigation = useNavigation<any>();
+  const { theme } = useAppTheme();
   const dispatch = useAppDispatch();
 
   const [employeeCode, setEmployeeCode] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
-  const [biometricScanning, setBiometricScanning] = useState(false);
-  const [biometricStatus, setBiometricStatus] = useState<'idle' | 'scanning' | 'success'>('idle');
 
   const handleLogin = async () => {
     if (!employeeCode || !password) {
@@ -75,32 +70,6 @@ export const LoginScreen = () => {
     } finally {
       setLoading(false);
     }
-  };
-
-  const runBiometricSimulation = () => {
-    setBiometricScanning(true);
-    setBiometricStatus('scanning');
-
-    setTimeout(() => {
-      setBiometricStatus('success');
-      setTimeout(() => {
-        setBiometricScanning(false);
-        setBiometricStatus('idle');
-        dispatch(
-          setCredentials({
-            token: 'mock-admin-token-xyz-123',
-            refreshToken: 'mock-admin-refresh-token-xyz-123',
-            user: {
-              EmployeeId: 'admin-01',
-              EmployeeName: 'Super Admin',
-              EmployeeCode: 'ADMIN01',
-              Designation: 'System Administrator',
-              Status: 'Active',
-            },
-          })
-        );
-      }, 800);
-    }, 1800);
   };
 
   return (

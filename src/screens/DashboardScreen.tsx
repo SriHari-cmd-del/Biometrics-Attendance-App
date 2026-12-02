@@ -37,7 +37,6 @@ export const DashboardScreen = () => {
     const navigation = useNavigation<any>();
     const dispatch = useAppDispatch();
     const user = useAppSelector((state) => state.auth.user);
-    const [syncing, setSyncing] = useState(false);
     const [chatbotVisible, setChatbotVisible] = useState(false);
 
     const menuItems: DashboardItem[] = [
@@ -51,14 +50,6 @@ export const DashboardScreen = () => {
         { id: 'LunchBreakReport', title: 'Lunch Break Audits', desc: '45-min limit tracking', icon: 'exit' },
         { id: 'DownloadReports', title: 'Export Reports', desc: 'Compile PDF & Excel', icon: 'download' },
     ];
-
-    const handleSyncDevices = () => {
-        setSyncing(true);
-        setTimeout(() => {
-            setSyncing(false);
-            Alert.alert('Sync Successful', 'Successfully synced logs from all connected eSSL Biometric machines.');
-        }, 1500);
-    };
 
     const handleLogout = () => {
         Alert.alert('Logout', 'Are you sure you want to sign out?', [
@@ -108,6 +99,7 @@ export const DashboardScreen = () => {
 
     useEffect(() => {
         fetchDashboardStats();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [user]);
 
     const renderKPI = (title: string, value: string | number, sub: string, icon: IconType, color: string) => (
