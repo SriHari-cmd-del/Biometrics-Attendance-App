@@ -46,6 +46,9 @@ jobs:
 
       - run: npm ci
 
+      - name: Fix jcenter() for Gradle 9
+        run: sed -i 's/jcenter()/mavenCentral()/g' node_modules/react-native-sqlite-storage/platforms/android/build.gradle
+
       - name: Restore Keystore
         env:
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
