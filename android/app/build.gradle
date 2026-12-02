@@ -85,15 +85,14 @@ android {
         versionCode 1
         versionName "1.0"
     }
-    signingConfigs {
+        signingConfigs {
         release {
             storeFile file("my-release-key.keystore")
-            storePassword "EsslAttendanceApp"
-            keyAlias "my-key-alias"
-           	keyPassword "EsslAttendanceApp"
-       	}
+            storePassword System.getenv("ANDROID_STORE_PASSWORD") ?: "EsslAttendanceApp"
+            keyAlias System.getenv("ANDROID_KEY_ALIAS") ?: "my-key-alias"
+            keyPassword System.getenv("ANDROID_KEY_PASSWORD") ?: "EsslAttendanceApp"
+        }
     }
-
    	buildTypes {
         debug {
             signingConfig signingConfigs.debug
